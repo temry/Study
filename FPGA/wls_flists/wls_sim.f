@@ -8,4 +8,3 @@
 ../wls_lib/rtl/sync_3stage/tbc/sync_3stage_tb.sv
 ../wls_lib/rtl/pulse_sync/tbc/pulse_sync_tb.sv
 ../wls_lib/rtl/gray_sync/tbc/gray_sync_tb.sv
-../wls_lib/rtl/sync_fifo/tbc/sync_fifo_tb.sv

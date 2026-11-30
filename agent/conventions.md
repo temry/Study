@@ -38,6 +38,7 @@
 - 模块进度清单：`FPGA/wls_doc/常用模块.md`
 - 历史对话摘要：本目录 [`对话与项目纪要.md`](./对话与项目纪要.md)
 
-## `skills.md`
+## `skills.md` / `SystemVerilog.md`
 
-- 只由**用户**编辑；Agent 未经同意不得往其中追加内容。
+- 只由**用户**编辑；Agent 未经同意不得修改或追加。
+- `SystemVerilog.md`：**不要**在每次改 RTL 时自动套用；仅用户明确要求「按 SystemVerilog.md 检查」时读取并逐条核对。

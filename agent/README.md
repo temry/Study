@@ -11,6 +11,7 @@
 | [`workspace.md`](./workspace.md) | 目录树、绝对路径、Git/xvlog、开仓库方式 |
 | [`conventions.md`](./conventions.md) | 加 IP / pkg / filelist 的硬性约定 |
 | [`skills.md`](./skills.md) | **仅用户填写** — 希望 Agent 长期记住的说明 |
+| [`SystemVerilog.md`](./SystemVerilog.md) | **仅用户填写** — SV 检查规则；**仅在你点名时**才对照检查 |
 | [`对话与项目纪要.md`](./对话与项目纪要.md) | 历史对话摘要、IP 原理、Git/xvlog 答疑 |
 | [`refresh-xvlog-lint.ps1`](./refresh-xvlog-lint.ps1) | 重生成 `wls_xvlog_lint.f`（改 pkg 或挪目录后） |
 

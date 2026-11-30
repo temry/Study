@@ -38,6 +38,16 @@
 
 保存或执行 **Verilog: Rerun lint tool**；可用 **Verilog: Doctor** 确认 `xvlog` 路径。
 
+### `wls_lib/pkg/*.sv` 第一行就红线？
+
+扩展会把**当前文件**追加在 `xvlog` 命令末尾。若 `wls_xvlog_lint.f` 里又列了同一份 `wls_param_pkg.sv`，会编两次，`ifndef` 跳过正文 → **假报错**。
+
+`sync_xvlog_lint.ps1` 现在只把 **`lint_gen/` 里的副本**写进 `wls_xvlog_lint.f`（真源仍在 `wls_lib/`）。编辑 RTL 时用副本提供 `import`；编辑某个 pkg 时，`tools/xvlog_wls_lint/xvlog.cmd` 会**自动从 -f 里去掉对应的 lint_gen 行**，避免 `package ...` 重复（黄线/红线）。改 pkg 后记得重跑脚本，再 **Verilog: Rerun lint tool**。
+
+`Study/.vscode/settings.json` 里 **`verilog.linting.path`** 指向上述目录（让扩展调用包装后的 `xvlog.cmd`，而不是系统 PATH 里的裸 `xvlog`）。
+
+本机 Vivado 若不在默认搜索路径：复制 `tools/xvlog_wls_lint/vivado_bin.txt.example` → `vivado_bin.txt`，写入 **`.../Vivado/bin` 目录**（AMD 安装常无 `xvlog.exe`，只有 `xvlog.bat`）。改完后 **重载窗口** + **Rerun lint tool**。
+
 ## 为什么改 pkg 后 RTL 红线要关开文件才变？
 
 Verilog-HDL 的 xvlog **只对「当前被打开 / 被保存」的那个 `.sv`」** 重跑 lint，**不会**因为你改了 `wls_lib/pkg/*.sv` 就自动重检已打开的 RTL。

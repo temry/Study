@@ -18,7 +18,7 @@
 | `sync_3stage` | `pkg/sync_3stage_pkg.sv` | `rtl/*.sv` | `tbc/*.sv` |
 | `pulse_sync` | `pkg/pulse_sync_pkg.sv` | `rtl/*.sv` | `tbc/*.sv` |
 | `gray_sync` | `pkg/gray_sync_pkg.sv` | `rtl/*.sv` | `tbc/*.sv` |
-| `sync_fifo` | `pkg/sync_fifo_pkg.sv` | `rtl/*.sv` | `tbc/*.sv` |
+| `sync_fifo` | — | `rtl/sync_fifo.sv`（学习/面试，无 pkg/tb） | — |
 
 ## Vivado 添加顺序
 

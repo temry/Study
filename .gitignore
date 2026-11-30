@@ -1,3 +1,7 @@
+# xvlog lint generated copies (sync_xvlog_lint.ps1)
+FPGA/wls_flists/lint_gen/
+tools/xvlog_wls_lint/vivado_bin.txt
+
 # Vivado / simulation
 *.jou
 *.log
