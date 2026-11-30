@@ -26,4 +26,4 @@
 2. 各 IP：`rtl/<ip>/pkg/*.sv`（若有）→ `rtl/<ip>/rtl/*.sv`
 3. 仿真：`pkg/wls_sim_pkg.sv` + `tbc/*.sv`
 
-filelist 见 [`wls_flists`](../wls_flists/README.md)。缩进：Tab = 4 空格（`Study/.vscode/settings.json`）。
+filelist 见 [`wls_flists`](../wls_flists/README.md)。缩进：Tab = 4 空格（仓库根 `Study/.vscode/settings.json`）。

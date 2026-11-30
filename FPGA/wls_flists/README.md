@@ -14,15 +14,18 @@
 
 扩展 1.29 在**临时目录**里跑 xvlog，**不能**用本目录相对路径的 `-f`（会找不到 `../wls_lib/...`）。
 
-因此 Cursor lint 使用 **`wls_xvlog_lint.f`**（绝对路径，由脚本生成）+ **`.vscode/settings.json`**：
+因此 Cursor lint 使用 **`wls_xvlog_lint.f`**（绝对路径，由脚本生成）+ **仓库根** `Study/.vscode/settings.json`：
 
-- `verilog.linting.xvlog.arguments` = `-f C:/Users/.../Study/wls_flists/wls_xvlog_lint.f`（扩展**不会**展开 `${workspaceFolder}`，必须写绝对路径或跑脚本更新）。
+- `verilog.linting.xvlog.arguments` = `-f C:/Users/.../Study/FPGA/wls_flists/wls_xvlog_lint.f`（扩展**不会**展开 `${workspaceFolder}`，必须写绝对路径或跑脚本后改 settings）。
 - 当前打开的 `.sv` 会**自动追加**在命令末尾。
+
+**工作区**：用 Cursor 打开 **`Study`**（Git 根），不要只打开 `FPGA` 子文件夹，否则读不到根目录 `.vscode`。
 
 **首次 / 新增 package 后**：
 
 ```powershell
-.\wls_flists\sync_xvlog_lint.ps1
+# 在 Study/ 下
+.\FPGA\wls_flists\sync_xvlog_lint.ps1
 ```
 
 然后 **重载窗口**，再 **Verilog: Rerun lint tool**。
@@ -42,7 +45,7 @@ Verilog-HDL 的 xvlog **只对「当前被打开 / 被保存」的那个 `.sv`�
 | 你的操作 | 会发生什么 |
 |----------|------------|
 | 保存 / 打开 `async_rst_sync_release.sv` | 会 lint（带 `wls_xvlog_lint.f`） |
-| 只改并保存 `wls_cdc_pkg.sv` | **只** lint 这个 pkg，RTL 上的旧诊断会留着 |
+| 只改并保存某全局 `wls_lib/pkg/*.sv` | **只** lint 这个 pkg，RTL 上的旧诊断会留着 |
 | 关掉再打开 RTL | 触发 `onDidOpen` → 才更新 RTL 诊断 |
 
 **不必关开文件**，任选其一：
@@ -57,7 +60,7 @@ Verilog-HDL 的 xvlog **只对「当前被打开 / 被保存」的那个 `.sv`�
 
 ```tcl
 # 在 Tcl 里先切到 filelist 目录
-cd C:/Users/.../Study/wls_flists
+cd C:/Users/.../Study/FPGA/wls_flists
 read_verilog -sv -f wls_lib_rtl.f
 # 仿真
 read_verilog -sv -f wls_sim.f
@@ -67,4 +70,4 @@ read_verilog -sv -f wls_sim.f
 
 1. `wls_lib_rtl.f` — 增加 `../wls_lib/rtl/<ip>/rtl/<file>.sv`
 2. `wls_sim.f` — 若有 tb，增加对应 `tbc/*.sv`
-3. 新 package — `wls_pkg.f` + `.vscode/settings.json` 的 `arguments`
+3. 新 package — `wls_pkg.f` + `sync_xvlog_lint.ps1` + 仓库根 `Study/.vscode/settings.json` 的 `arguments`（若绝对路径变）
