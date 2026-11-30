@@ -1,0 +1,29 @@
+# wls_lib — 可移植 RTL 库
+
+## 顶层布局
+
+| 路径 | 内容 |
+|------|------|
+| `pkg/` | **全库共享** package（`wls_types_pkg`、`wls_gray_pkg` 的 bin2gray/gray2bin 等） |
+| `rtl/<ip名>/` | 单 IP：`pkg/`（仅本 IP）、`rtl/`、`tbc/`；需要时再加 `doc/`、`ifc/`、`drv/` |
+
+**约定**：只有本模块用的常数 / enum → `rtl/<ip>/pkg/`；两个以上无关 IP 都会用时才提升到 `wls_lib/pkg/`。
+
+## 已有 IP
+
+| IP | 局部 pkg | RTL | 仿真 |
+|----|----------|-----|------|
+| `async_rst_sync_release` | `pkg/async_rst_sync_release_pkg.sv` | `rtl/*.sv` | `tbc/*.sv` |
+| `sync_2stage` | `pkg/sync_2stage_pkg.sv` | `rtl/*.sv` | `tbc/*.sv` |
+| `sync_3stage` | `pkg/sync_3stage_pkg.sv` | `rtl/*.sv` | `tbc/*.sv` |
+| `pulse_sync` | `pkg/pulse_sync_pkg.sv` | `rtl/*.sv` | `tbc/*.sv` |
+| `gray_sync` | `pkg/gray_sync_pkg.sv` | `rtl/*.sv` | `tbc/*.sv` |
+| `sync_fifo` | `pkg/sync_fifo_pkg.sv` | `rtl/*.sv` | `tbc/*.sv` |
+
+## Vivado 添加顺序
+
+1. `pkg/wls_types_pkg.sv`、`wls_gray_pkg.sv`（及以后的其它**全局** pkg）
+2. 各 IP：`rtl/<ip>/pkg/*.sv`（若有）→ `rtl/<ip>/rtl/*.sv`
+3. 仿真：`pkg/wls_sim_pkg.sv` + `tbc/*.sv`
+
+filelist 见 [`wls_flists`](../wls_flists/README.md)。缩进：Tab = 4 空格（`Study/.vscode/settings.json`）。

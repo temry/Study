@@ -1,0 +1,9 @@
+C:/Users/Temry/Desktop/Study/wls_lib/pkg/wls_types_pkg.sv
+C:/Users/Temry/Desktop/Study/wls_lib/pkg/wls_gray_pkg.sv
+C:/Users/Temry/Desktop/Study/wls_lib/pkg/wls_sim_pkg.sv
+C:/Users/Temry/Desktop/Study/wls_lib/rtl/async_rst_sync_release/pkg/async_rst_sync_release_pkg.sv
+C:/Users/Temry/Desktop/Study/wls_lib/rtl/sync_2stage/pkg/sync_2stage_pkg.sv
+C:/Users/Temry/Desktop/Study/wls_lib/rtl/sync_3stage/pkg/sync_3stage_pkg.sv
+C:/Users/Temry/Desktop/Study/wls_lib/rtl/pulse_sync/pkg/pulse_sync_pkg.sv
+C:/Users/Temry/Desktop/Study/wls_lib/rtl/gray_sync/pkg/gray_sync_pkg.sv
+C:/Users/Temry/Desktop/Study/wls_lib/rtl/sync_fifo/pkg/sync_fifo_pkg.sv

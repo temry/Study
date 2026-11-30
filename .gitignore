@@ -1,0 +1,22 @@
+# Vivado / simulation
+*.jou
+*.log
+*.pb
+*.wdb
+*.vcd
+xsim.dir/
+.Xil/
+*.ltx
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.vscode/
+!.vscode/settings.json
+.cursor/
+
+# Secrets
+.env
+.env.*
+*.pem
+*credentials*
