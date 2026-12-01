@@ -12,6 +12,7 @@
 ## 端口要点
 
 - **空满**：`wr_ptr == rd_ptr` 为空；低位相等且 **MSB 不等** 为满。
+- **读（FWFT）**：`!empty` 时 `rd_data` 组合为 `mem[rd_ptr]`；`empty && wr_en` 时旁路 `wr_data`（首字同拍可见）；`rd_en && !empty` 递增 `rd_ptr`。
 - **`count`**：`wr_ptr - rd_ptr`（0..DEPTH）。
 - **`overflow`**：满时仍 `wr_en` 打一拍。
 

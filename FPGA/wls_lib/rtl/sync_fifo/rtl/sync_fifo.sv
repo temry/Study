@@ -1,6 +1,6 @@
 // -----------------------------------------------------------------------------
 // sync_fifo — 同时钟域 FIFO（学习 / 面试默写）
-// 等宽、二进制指针 + MSB 区分空满；读数据在 rd_en 成功时寄存一拍。
+// 等宽、二进制指针 + MSB 区分空满；FWFT：非空时 rd_data 组合见队头，rd_en 取走并递增 rd_ptr。
 // -----------------------------------------------------------------------------
 
 // Module
@@ -36,6 +36,12 @@ module sync_fifo #(
     assign full   = (wr_ptr[ADDR_W] != rd_ptr[ADDR_W]) && (wr_ptr[ADDR_W-1:0] == rd_ptr[ADDR_W-1:0]);
     assign count  = wr_ptr - rd_ptr;
 
+    logic [DATA_W-1:0] rd_head;
+
+    assign rd_head = mem[rd_ptr[ADDR_W-1:0]];
+    // FWFT：非空组合见 mem[rd_ptr]；空时本拍 wr_en 旁路 wr_data（首字 fall-through）
+    assign rd_data = empty ? (wr_en ? wr_data : '0) : rd_head;
+
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             wr_ptr <= '0;
@@ -48,12 +54,10 @@ module sync_fifo #(
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            rd_ptr  <= '0;
-            rd_data <= '0;
+            rd_ptr <= '0;
         end
         else if (rd_en && !empty) begin
-            rd_data <= mem[rd_ptr[ADDR_W-1:0]];
-            rd_ptr  <= rd_ptr + 1'b1;
+            rd_ptr <= rd_ptr + 1'b1;
         end
     end
 
