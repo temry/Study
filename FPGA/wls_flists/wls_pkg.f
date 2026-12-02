@@ -2,4 +2,4 @@
 
 ../wls_lib/pkg/wls_types_pkg.sv
 ../wls_lib/pkg/wls_param_pkg.sv
-../wls_lib/pkg/wls_gray_pkg.sv
+../wls_lib/pkg/wls_math_pkg.sv
