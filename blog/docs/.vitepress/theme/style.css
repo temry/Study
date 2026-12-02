@@ -1,0 +1,34 @@
+/* 首页 hero 副标题强制单行显示 */
+.VPHero .text {
+  white-space: nowrap;
+}
+
+/* Typora Night 风格深色配色 */
+:root.dark {
+  --vp-c-bg: #1e1e1e;
+  --vp-c-bg-alt: #1e1e1e;
+  --vp-c-bg-soft: #262626;
+  --vp-c-bg-elv: #2d2d2d;
+  --vp-c-text-1: #dcdcdc;
+  --vp-c-text-2: #b8b8b8;
+  --vp-c-text-3: #888888;
+  --vp-c-brand-1: #6db3f2;
+  --vp-c-brand-2: #87ceeb;
+  --vp-c-brand-3: #6db3f2;
+  --vp-c-divider: #2d2d2d;
+  --vp-c-border: #2d2d2d;
+  --vp-code-block-bg: #2d2d2d;
+}
+
+/* 标题样式：去掉默认横线 + 紧凑间距，模拟 Typora */
+.vp-doc h1 {
+  border-bottom: none;
+  margin-bottom: 8px;
+}
+.vp-doc h2 {
+  border-top: none;
+  border-bottom: none;
+  padding-top: 0;
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
