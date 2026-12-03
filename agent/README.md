@@ -14,6 +14,7 @@
 | [`SystemVerilog.md`](./SystemVerilog.md) | **仅用户填写** — SV 检查规则；**仅在你点名时**才对照检查 |
 | [`对话与项目纪要.md`](./对话与项目纪要.md) | 历史对话摘要、IP 原理、Git/xvlog 答疑 |
 | [`refresh-xvlog-lint.ps1`](./refresh-xvlog-lint.ps1) | 重生成 `wls_xvlog_lint.f`（改 pkg 或挪目录后） |
+| [`blog.md`](./blog.md) | 博客（VitePress）启动、写文章、构建、部署 |
 
 新开会话时：**`workspace.md`** → **`skills.md`**（用户备忘，可能为空）→ **`conventions.md`**（动 RTL）→ **`对话与项目纪要.md`**（查历史）。
 
