@@ -31,7 +31,17 @@ export default defineConfig({
           text: 'CDC / 复位',
           items: [
             { text: '异步复位同步释放', link: '/modules/异步复位同步释放' },
-            { text: '单比特同步器', link: '/modules/单比特同步器' }
+            { text: '单比特同步器', link: '/modules/单比特同步器' },
+            { text: '脉冲同步器', link: '/modules/脉冲同步器' },
+            { text: '格雷码同步器', link: '/modules/格雷码同步器' }
+          ]
+        },
+        {
+          text: 'FIFO / 存储',
+          items: [
+            { text: '同步 FIFO', link: '/modules/同步FIFO' },
+            { text: '异步 FIFO', link: '/modules/异步FIFO' },
+            { text: '单端口 RAM', link: '/modules/单端口RAM' }
           ]
         }
       ]
