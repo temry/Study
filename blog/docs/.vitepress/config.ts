@@ -65,6 +65,17 @@ export default defineConfig({
                 { text: '时钟使能发生器', link: '/modules/第一梯队/时钟分频复位/时钟使能发生器' },
                 { text: '同步复位发生器', link: '/modules/第一梯队/时钟分频复位/同步复位发生器' }
               ]
+            },
+            {
+              text: '串并 / 算子',
+              collapsed: false,
+              items: [
+                { text: '串并转换器', link: '/modules/第一梯队/串并算子/串并转换器' },
+                { text: '并串转换器', link: '/modules/第一梯队/串并算子/并串转换器' },
+                { text: '超前进位加法器', link: '/modules/第一梯队/串并算子/超前进位加法器' },
+                { text: '移位相加乘法器', link: '/modules/第一梯队/串并算子/移位相加乘法器' },
+                { text: '桶形移位器', link: '/modules/第一梯队/串并算子/桶形移位器' }
+              ]
             }
           ]
         }
