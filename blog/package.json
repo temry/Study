@@ -8,6 +8,7 @@
     "serve": "vitepress serve docs"
   },
   "devDependencies": {
+    "@shikijs/langs": "^2.5.0",
     "vitepress": "^1.6.4",
     "vue": "^3.5.46"
   },

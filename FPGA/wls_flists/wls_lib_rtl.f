@@ -19,6 +19,10 @@
 ../wls_lib/rtl/gray_sync/pkg/gray_sync_pkg.sv
 ../wls_lib/rtl/gray_sync/rtl/gray_sync.sv
 
+../wls_lib/rtl/bin2gray/rtl/bin2gray.sv
+
+../wls_lib/rtl/gray2bin/rtl/gray2bin.sv
+
 ../wls_lib/rtl/sync_fifo/rtl/sync_fifo.sv
 
 ../wls_lib/rtl/async_fifo/rtl/async_fifo.sv
