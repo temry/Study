@@ -24,40 +24,48 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
-      { text: '模块', link: '/modules/异步复位同步释放' }
+      { text: '模块', link: '/modules/第一梯队/CDC同步/异步复位同步释放' }
     ],
     sidebar: {
       '/modules/': [
         {
-          text: 'CDC / 复位',
+          text: '第一梯队',
           items: [
-            { text: '异步复位同步释放', link: '/modules/异步复位同步释放' },
-            { text: '单比特同步器', link: '/modules/单比特同步器' },
-            { text: '脉冲同步器', link: '/modules/脉冲同步器' },
-            { text: '格雷码同步器', link: '/modules/格雷码同步器' },
-            { text: '二进制转格雷码', link: '/modules/二进制转格雷码' },
-            { text: '格雷码转二进制', link: '/modules/格雷码转二进制' },
-            { text: '同步复位发生器', link: '/modules/同步复位发生器' }
-          ]
-        },
-        {
-          text: 'FIFO / 存储',
-          items: [
-            { text: '同步 FIFO', link: '/modules/同步FIFO' },
-            { text: '异步 FIFO', link: '/modules/异步FIFO' },
-            { text: '单端口 RAM', link: '/modules/单端口RAM' },
-            { text: '真双端口 RAM', link: '/modules/真双端口RAM' },
-            { text: '伪双端口 RAM', link: '/modules/伪双端口RAM' },
-            { text: '单端口 ROM', link: '/modules/单端口ROM' }
-          ]
-        },
-        {
-          text: '时钟 / 分频',
-          items: [
-            { text: '偶数分频器', link: '/modules/偶数分频器' },
-            { text: '奇数分频器', link: '/modules/奇数分频器' },
-            { text: '半整数分频器', link: '/modules/半整数分频器' },
-            { text: '时钟使能发生器', link: '/modules/时钟使能发生器' }
+            {
+              text: 'CDC / 同步',
+              collapsed: false,
+              items: [
+                { text: '异步复位同步释放', link: '/modules/第一梯队/CDC同步/异步复位同步释放' },
+                { text: '单比特同步器', link: '/modules/第一梯队/CDC同步/单比特同步器' },
+                { text: '脉冲同步器', link: '/modules/第一梯队/CDC同步/脉冲同步器' },
+                { text: '格雷码同步器', link: '/modules/第一梯队/CDC同步/格雷码同步器' },
+                { text: '二进制转格雷码', link: '/modules/第一梯队/CDC同步/二进制转格雷码' },
+                { text: '格雷码转二进制', link: '/modules/第一梯队/CDC同步/格雷码转二进制' }
+              ]
+            },
+            {
+              text: 'FIFO / 存储',
+              collapsed: false,
+              items: [
+                { text: '同步 FIFO', link: '/modules/第一梯队/FIFO存储/同步FIFO' },
+                { text: '异步 FIFO', link: '/modules/第一梯队/FIFO存储/异步FIFO' },
+                { text: '单端口 RAM', link: '/modules/第一梯队/FIFO存储/单端口RAM' },
+                { text: '真双端口 RAM', link: '/modules/第一梯队/FIFO存储/真双端口RAM' },
+                { text: '伪双端口 RAM', link: '/modules/第一梯队/FIFO存储/伪双端口RAM' },
+                { text: '单端口 ROM', link: '/modules/第一梯队/FIFO存储/单端口ROM' }
+              ]
+            },
+            {
+              text: '时钟 / 分频 / 复位',
+              collapsed: false,
+              items: [
+                { text: '偶数分频器', link: '/modules/第一梯队/时钟分频复位/偶数分频器' },
+                { text: '奇数分频器', link: '/modules/第一梯队/时钟分频复位/奇数分频器' },
+                { text: '半整数分频器', link: '/modules/第一梯队/时钟分频复位/半整数分频器' },
+                { text: '时钟使能发生器', link: '/modules/第一梯队/时钟分频复位/时钟使能发生器' },
+                { text: '同步复位发生器', link: '/modules/第一梯队/时钟分频复位/同步复位发生器' }
+              ]
+            }
           ]
         }
       ]

@@ -7,7 +7,7 @@ hero:
   actions:
     - theme: brand
       text: 开始阅读
-      link: /modules/异步复位同步释放
+      link: /modules/第一梯队/CDC同步/异步复位同步释放
     - theme: alt
       text: GitHub 仓库
       link: https://github.com/temry/Study
