@@ -1,5 +1,53 @@
 import { defineConfig } from 'vitepress'
 import systemVerilog from '@shikijs/langs/system-verilog'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import publishIndex from '../上线索引.json'
+
+const docsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+
+type Page = { text: string; link: string }
+type Group = { text: string; items: Page[] }
+type Tier = { text: string; items: Group[] }
+
+const tiers = (publishIndex as { sidebar: Tier[] }).sidebar
+
+function pageFiles(items: Page[]): string[] {
+  return items.map((item) => item.link.replace(/^\//, '') + '.md')
+}
+
+const published = new Set(tiers.flatMap((tier) => tier.items.flatMap((group) => pageFiles(group.items))))
+
+function walkMd(dir: string): string[] {
+  const out: string[] = []
+  for (const name of fs.readdirSync(dir)) {
+    const abs = path.join(dir, name)
+    if (fs.statSync(abs).isDirectory()) {
+      out.push(...walkMd(abs))
+    } else if (name.endsWith('.md') && name !== 'index.md') {
+      out.push(path.relative(docsDir, abs).split(path.sep).join('/'))
+    }
+  }
+  return out
+}
+
+const srcExclude = walkMd(path.join(docsDir, 'modules')).filter((file) => !published.has(file))
+
+const sidebar = tiers
+  .map((tier) => ({
+    text: tier.text,
+    items: tier.items
+      .filter((group) => group.items.length > 0)
+      .map((group) => ({
+        text: group.text,
+        collapsed: false,
+        items: group.items
+      }))
+  }))
+  .filter((tier) => tier.items.length > 0)
+
+const firstLink = sidebar[0]?.items[0]?.items[0]?.link ?? '/'
 
 // 指定 dev server 自动打开时使用 Edge 浏览器
 process.env.BROWSER = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
@@ -15,6 +63,7 @@ export default defineConfig({
       open: true
     }
   },
+  srcExclude,
   markdown: {
     languages: [systemVerilog],
     languageAlias: {
@@ -24,62 +73,10 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
-      { text: '模块', link: '/modules/第一梯队/CDC同步/异步复位同步释放' }
+      { text: '模块', link: firstLink }
     ],
     sidebar: {
-      '/modules/': [
-        {
-          text: '第一梯队',
-          items: [
-            {
-              text: 'CDC / 同步',
-              collapsed: false,
-              items: [
-                { text: '异步复位同步释放', link: '/modules/第一梯队/CDC同步/异步复位同步释放' },
-                { text: '单比特同步器', link: '/modules/第一梯队/CDC同步/单比特同步器' },
-                { text: '脉冲同步器', link: '/modules/第一梯队/CDC同步/脉冲同步器' },
-                { text: '格雷码同步器', link: '/modules/第一梯队/CDC同步/格雷码同步器' },
-                { text: '二进制转格雷码', link: '/modules/第一梯队/CDC同步/二进制转格雷码' },
-                { text: '格雷码转二进制', link: '/modules/第一梯队/CDC同步/格雷码转二进制' }
-              ]
-            },
-            {
-              text: 'FIFO / 存储',
-              collapsed: false,
-              items: [
-                { text: '同步 FIFO', link: '/modules/第一梯队/FIFO存储/同步FIFO' },
-                { text: '异步 FIFO', link: '/modules/第一梯队/FIFO存储/异步FIFO' },
-                { text: '单端口 RAM', link: '/modules/第一梯队/FIFO存储/单端口RAM' },
-                { text: '真双端口 RAM', link: '/modules/第一梯队/FIFO存储/真双端口RAM' },
-                { text: '伪双端口 RAM', link: '/modules/第一梯队/FIFO存储/伪双端口RAM' },
-                { text: '单端口 ROM', link: '/modules/第一梯队/FIFO存储/单端口ROM' }
-              ]
-            },
-            {
-              text: '时钟 / 分频 / 复位',
-              collapsed: false,
-              items: [
-                { text: '偶数分频器', link: '/modules/第一梯队/时钟分频复位/偶数分频器' },
-                { text: '奇数分频器', link: '/modules/第一梯队/时钟分频复位/奇数分频器' },
-                { text: '半整数分频器', link: '/modules/第一梯队/时钟分频复位/半整数分频器' },
-                { text: '时钟使能发生器', link: '/modules/第一梯队/时钟分频复位/时钟使能发生器' },
-                { text: '同步复位发生器', link: '/modules/第一梯队/时钟分频复位/同步复位发生器' }
-              ]
-            },
-            {
-              text: '串并 / 算子',
-              collapsed: false,
-              items: [
-                { text: '串并转换器', link: '/modules/第一梯队/串并算子/串并转换器' },
-                { text: '并串转换器', link: '/modules/第一梯队/串并算子/并串转换器' },
-                { text: '超前进位加法器', link: '/modules/第一梯队/串并算子/超前进位加法器' },
-                { text: '移位相加乘法器', link: '/modules/第一梯队/串并算子/移位相加乘法器' },
-                { text: '桶形移位器', link: '/modules/第一梯队/串并算子/桶形移位器' }
-              ]
-            }
-          ]
-        }
-      ]
+      '/modules/': sidebar
     }
   }
 })

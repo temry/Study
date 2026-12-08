@@ -1,0 +1,161 @@
+// -----------------------------------------------------------------------------
+// i2c_slave — 7 位地址从机
+// clk 下采样 scl/sda（clk 应高于 SCL）。sda_oe=1 时把 SDA 拉低。
+// 写：地址匹配后每收满 1 字节拉高 rx_valid。
+// 读：地址匹配后 MSB 先送 tx_data，主机 NACK 后回到空闲。
+// -----------------------------------------------------------------------------
+module i2c_slave #(
+        parameter logic [6:0] DEV_ADDR = 7'h50
+    )(
+        input  logic       clk,
+        input  logic       rst_n,
+        input  logic       scl,
+        input  logic       sda,
+        output logic       sda_oe,
+        input  logic [7:0] tx_data,
+        output logic [7:0] rx_data,
+        output logic       rx_valid,
+        output logic       busy
+    );
+    `default_nettype none
+
+    typedef enum logic [2:0] {
+        ST_IDLE, ST_SHIFT, ST_ACK, ST_ACK_END, ST_RD, ST_RD_END, ST_MACK
+    } state_t;
+
+    state_t     state;
+    logic [1:0] scl_q;
+    logic [1:0] sda_q;
+    logic       scl_rise;
+    logic       scl_fall;
+    logic       start_c;
+    logic       stop_c;
+    logic [7:0] sh;
+    logic [2:0] bit_i;
+    logic       addr_phase;
+    logic       matched;
+    logic       rw_bit;
+    logic       nack;
+    logic [7:0] tx_sh;
+
+    assign scl_rise = scl_q == 2'b01;
+    assign scl_fall = scl_q == 2'b10;
+    assign start_c  = scl_q[1] && (sda_q == 2'b10);
+    assign stop_c   = scl_q[1] && (sda_q == 2'b01);
+    assign busy     = (state != ST_IDLE);
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            scl_q      <= 2'b11;
+            sda_q      <= 2'b11;
+            state      <= ST_IDLE;
+            sh         <= '0;
+            bit_i      <= '0;
+            addr_phase <= 1'b1;
+            matched    <= 1'b0;
+            rw_bit     <= 1'b0;
+            nack       <= 1'b0;
+            tx_sh      <= '0;
+            sda_oe     <= 1'b0;
+            rx_data    <= '0;
+            rx_valid   <= 1'b0;
+        end
+        else begin
+            scl_q    <= {scl_q[0], scl};
+            sda_q    <= {sda_q[0], sda};
+            rx_valid <= 1'b0;
+
+            if (stop_c) begin
+                state      <= ST_IDLE;
+                sda_oe     <= 1'b0;
+                addr_phase <= 1'b1;
+            end
+            else if (start_c) begin
+                state      <= ST_SHIFT;
+                bit_i      <= '0;
+                sda_oe     <= 1'b0;
+                addr_phase <= 1'b1;
+            end
+            else if (scl_rise && state == ST_SHIFT) begin
+                sh <= {sh[6:0], sda_q[1]};
+                if (bit_i == 3'd7) begin
+                    state <= ST_ACK;
+                end
+                else begin
+                    bit_i <= bit_i + 1'b1;
+                end
+            end
+            else if (scl_rise && state == ST_MACK) begin
+                nack <= sda_q[1];
+            end
+            else if (scl_fall) begin
+                case (state)
+                    ST_ACK: begin
+                        if (addr_phase) begin
+                            matched <= (sh[7:1] == DEV_ADDR);
+                            rw_bit  <= sh[0];
+                            sda_oe  <= (sh[7:1] == DEV_ADDR);
+                        end
+                        else begin
+                            rx_data  <= sh;
+                            rx_valid <= 1'b1;
+                            sda_oe   <= 1'b1;
+                        end
+                        state <= ST_ACK_END;
+                    end
+                    ST_ACK_END: begin
+                        bit_i  <= 3'd1;
+                        sda_oe <= 1'b0;
+                        if (addr_phase) begin
+                            addr_phase <= 1'b0;
+                        end
+                        if (!matched && !addr_phase) begin
+                            state <= ST_IDLE;
+                        end
+                        else if (addr_phase && (sh[7:1] != DEV_ADDR)) begin
+                            state <= ST_IDLE;
+                        end
+                        else if (addr_phase ? sh[0] : rw_bit) begin
+                            tx_sh  <= tx_data;
+                            sda_oe <= ~tx_data[7];
+                            state  <= ST_RD;
+                        end
+                        else begin
+                            bit_i <= '0;
+                            state <= ST_SHIFT;
+                        end
+                    end
+                    ST_RD: begin
+                        sda_oe <= ~tx_sh[7-bit_i];
+                        if (bit_i == 3'd7) begin
+                            state <= ST_RD_END;
+                        end
+                        else begin
+                            bit_i <= bit_i + 1'b1;
+                        end
+                    end
+                    ST_RD_END: begin
+                        sda_oe <= 1'b0;
+                        nack   <= 1'b0;
+                        state  <= ST_MACK;
+                    end
+                    ST_MACK: begin
+                        if (nack) begin
+                            state <= ST_IDLE;
+                        end
+                        else begin
+                            tx_sh  <= tx_data;
+                            sda_oe <= ~tx_data[7];
+                            bit_i  <= 3'd1;
+                            state  <= ST_RD;
+                        end
+                    end
+                    default: ;
+                endcase
+            end
+        end
+    end
+
+endmodule : i2c_slave
+
+`default_nettype wire

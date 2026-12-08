@@ -54,3 +54,23 @@
 ../wls_lib/rtl/crc_8b/rtl/crc_8b.sv
 
 ../wls_lib/rtl/crc_check_8b/rtl/crc_check_8b.sv
+
+../wls_lib/rtl/uart_tx/rtl/uart_tx.sv
+
+../wls_lib/rtl/uart_rx/rtl/uart_rx.sv
+
+../wls_lib/rtl/spi_master/rtl/spi_master.sv
+
+../wls_lib/rtl/spi_slave/rtl/spi_slave.sv
+
+../wls_lib/rtl/i2c_master/rtl/i2c_master.sv
+
+../wls_lib/rtl/i2c_slave/rtl/i2c_slave.sv
+
+../wls_lib/rtl/axi_lite_slave/rtl/axi_lite_slave.sv
+
+../wls_lib/rtl/axi_lite_master/rtl/axi_lite_master.sv
+
+../wls_lib/rtl/axis_data_fifo/rtl/axis_data_fifo.sv
+
+../wls_lib/rtl/axis_width_conv/rtl/axis_width_conv.sv
