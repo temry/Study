@@ -1,5 +1,5 @@
 {
-  "说明": "只保留想上线的条目。删掉某一行，这篇就不会出现在侧边栏，也不会被打进 GitHub Pages。本地 md 文件还在。",
+  "说明": "不想上线的条目前面加 // 。注释掉的文章不会进侧边栏，也不会打进 GitHub Pages。本地 md 还在。",
   "sidebar": [
     {
       "text": "第一梯队",
@@ -18,7 +18,7 @@
         {
           "text": "FIFO / 存储",
           "items": [
-            { "text": "同步 FIFO", "link": "/modules/第一梯队/FIFO存储/同步FIFO" },
+            // { "text": "同步 FIFO", "link": "/modules/第一梯队/FIFO存储/同步FIFO" },
             { "text": "异步 FIFO", "link": "/modules/第一梯队/FIFO存储/异步FIFO" },
             { "text": "单端口 RAM", "link": "/modules/第一梯队/FIFO存储/单端口RAM" },
             { "text": "真双端口 RAM", "link": "/modules/第一梯队/FIFO存储/真双端口RAM" },

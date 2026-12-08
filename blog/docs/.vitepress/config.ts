@@ -3,15 +3,48 @@ import systemVerilog from '@shikijs/langs/system-verilog'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import publishIndex from '../上线索引.json'
-
 const docsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const indexPath = path.join(docsDir, '..', '上线索引.json')
 
 type Page = { text: string; link: string }
 type Group = { text: string; items: Page[] }
 type Tier = { text: string; items: Group[] }
 
-const tiers = (publishIndex as { sidebar: Tier[] }).sidebar
+function stripJsonc(text: string): string {
+  let out = ''
+  let inStr = false
+  let esc = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    const n = text[i + 1]
+    if (inStr) {
+      out += c
+      if (esc) esc = false
+      else if (c === '\\') esc = true
+      else if (c === '"') inStr = false
+      continue
+    }
+    if (c === '"') {
+      inStr = true
+      out += c
+      continue
+    }
+    if (c === '/' && n === '/') {
+      while (i < text.length && text[i] !== '\n') i++
+      continue
+    }
+    if (c === '/' && n === '*') {
+      i += 2
+      while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) i++
+      i++
+      continue
+    }
+    out += c
+  }
+  return out.replace(/,(\s*[}\]])/g, '$1')
+}
+
+const tiers = (JSON.parse(stripJsonc(fs.readFileSync(indexPath, 'utf8'))) as { sidebar: Tier[] }).sidebar
 
 function pageFiles(items: Page[]): string[] {
   return items.map((item) => item.link.replace(/^\//, '') + '.md')
