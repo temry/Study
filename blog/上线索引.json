@@ -11,8 +11,8 @@
             { "text": "异步复位同步释放", "link": "/modules/第一梯队/CDC同步/异步复位同步释放" },
             { "text": "脉冲同步器", "link": "/modules/第一梯队/CDC同步/脉冲同步器" },
             { "text": "二进制转格雷码", "link": "/modules/第一梯队/CDC同步/二进制转格雷码" },
-            // { "text": "格雷码转二进制", "link": "/modules/第一梯队/CDC同步/格雷码转二进制" },
-            // { "text": "格雷码同步器", "link": "/modules/第一梯队/CDC同步/格雷码同步器" }
+            { "text": "格雷码转二进制", "link": "/modules/第一梯队/CDC同步/格雷码转二进制" },
+            { "text": "格雷码同步器", "link": "/modules/第一梯队/CDC同步/格雷码同步器" }
           ]
         },
         {
