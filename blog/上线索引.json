@@ -7,12 +7,12 @@
         {
           "text": "CDC / 同步",
           "items": [
-            { "text": "异步复位同步释放", "link": "/modules/第一梯队/CDC同步/异步复位同步释放" },
-            { "text": "单比特同步器", "link": "/modules/第一梯队/CDC同步/单比特同步器" },
-            { "text": "脉冲同步器", "link": "/modules/第一梯队/CDC同步/脉冲同步器" },
-            { "text": "格雷码同步器", "link": "/modules/第一梯队/CDC同步/格雷码同步器" },
-            { "text": "二进制转格雷码", "link": "/modules/第一梯队/CDC同步/二进制转格雷码" },
-            { "text": "格雷码转二进制", "link": "/modules/第一梯队/CDC同步/格雷码转二进制" }
+            // { "text": "异步复位同步释放", "link": "/modules/第一梯队/CDC同步/异步复位同步释放" },
+            // { "text": "单比特同步器", "link": "/modules/第一梯队/CDC同步/单比特同步器" },
+            // { "text": "脉冲同步器", "link": "/modules/第一梯队/CDC同步/脉冲同步器" },
+            // { "text": "格雷码同步器", "link": "/modules/第一梯队/CDC同步/格雷码同步器" },
+            // { "text": "二进制转格雷码", "link": "/modules/第一梯队/CDC同步/二进制转格雷码" },
+            // { "text": "格雷码转二进制", "link": "/modules/第一梯队/CDC同步/格雷码转二进制" }
           ]
         },
         {
@@ -20,50 +20,50 @@
           "items": [
             // { "text": "同步 FIFO", "link": "/modules/第一梯队/FIFO存储/同步FIFO" },
             // { "text": "异步 FIFO", "link": "/modules/第一梯队/FIFO存储/异步FIFO" },
-            { "text": "单端口 RAM", "link": "/modules/第一梯队/FIFO存储/单端口RAM" },
-            { "text": "真双端口 RAM", "link": "/modules/第一梯队/FIFO存储/真双端口RAM" },
-            { "text": "伪双端口 RAM", "link": "/modules/第一梯队/FIFO存储/伪双端口RAM" },
-            { "text": "单端口 ROM", "link": "/modules/第一梯队/FIFO存储/单端口ROM" }
+            // { "text": "单端口 RAM", "link": "/modules/第一梯队/FIFO存储/单端口RAM" },
+            // { "text": "真双端口 RAM", "link": "/modules/第一梯队/FIFO存储/真双端口RAM" },
+            // { "text": "伪双端口 RAM", "link": "/modules/第一梯队/FIFO存储/伪双端口RAM" },
+            // { "text": "单端口 ROM", "link": "/modules/第一梯队/FIFO存储/单端口ROM" }
           ]
         },
         {
           "text": "时钟 / 分频 / 复位",
           "items": [
-            { "text": "偶数分频器", "link": "/modules/第一梯队/时钟分频复位/偶数分频器" },
-            { "text": "奇数分频器", "link": "/modules/第一梯队/时钟分频复位/奇数分频器" },
-            { "text": "半整数分频器", "link": "/modules/第一梯队/时钟分频复位/半整数分频器" },
-            { "text": "时钟使能发生器", "link": "/modules/第一梯队/时钟分频复位/时钟使能发生器" },
-            { "text": "同步复位发生器", "link": "/modules/第一梯队/时钟分频复位/同步复位发生器" }
+            // { "text": "偶数分频器", "link": "/modules/第一梯队/时钟分频复位/偶数分频器" },
+            // { "text": "奇数分频器", "link": "/modules/第一梯队/时钟分频复位/奇数分频器" },
+            // { "text": "半整数分频器", "link": "/modules/第一梯队/时钟分频复位/半整数分频器" },
+            // { "text": "时钟使能发生器", "link": "/modules/第一梯队/时钟分频复位/时钟使能发生器" },
+            // { "text": "同步复位发生器", "link": "/modules/第一梯队/时钟分频复位/同步复位发生器" }
           ]
         },
         {
           "text": "串并 / 算子",
           "items": [
-            { "text": "串并转换器", "link": "/modules/第一梯队/串并算子/串并转换器" },
-            { "text": "并串转换器", "link": "/modules/第一梯队/串并算子/并串转换器" },
-            { "text": "超前进位加法器", "link": "/modules/第一梯队/串并算子/超前进位加法器" },
-            { "text": "移位相加乘法器", "link": "/modules/第一梯队/串并算子/移位相加乘法器" },
-            { "text": "桶形移位器", "link": "/modules/第一梯队/串并算子/桶形移位器" }
+            // { "text": "串并转换器", "link": "/modules/第一梯队/串并算子/串并转换器" },
+            // { "text": "并串转换器", "link": "/modules/第一梯队/串并算子/并串转换器" },
+            // { "text": "超前进位加法器", "link": "/modules/第一梯队/串并算子/超前进位加法器" },
+            // { "text": "移位相加乘法器", "link": "/modules/第一梯队/串并算子/移位相加乘法器" },
+            // { "text": "桶形移位器", "link": "/modules/第一梯队/串并算子/桶形移位器" }
           ]
         },
         {
           "text": "接口协议",
           "items": [
-            { "text": "UART 发送", "link": "/modules/第一梯队/接口协议/UART发送" },
-            { "text": "UART 接收", "link": "/modules/第一梯队/接口协议/UART接收" },
-            { "text": "SPI 主机", "link": "/modules/第一梯队/接口协议/SPI主机" },
-            { "text": "SPI 从机", "link": "/modules/第一梯队/接口协议/SPI从机" },
-            { "text": "I2C 主机", "link": "/modules/第一梯队/接口协议/I2C主机" },
-            { "text": "I2C 从机", "link": "/modules/第一梯队/接口协议/I2C从机" }
+            // { "text": "UART 发送", "link": "/modules/第一梯队/接口协议/UART发送" },
+            // { "text": "UART 接收", "link": "/modules/第一梯队/接口协议/UART接收" },
+            // { "text": "SPI 主机", "link": "/modules/第一梯队/接口协议/SPI主机" },
+            // { "text": "SPI 从机", "link": "/modules/第一梯队/接口协议/SPI从机" },
+            // { "text": "I2C 主机", "link": "/modules/第一梯队/接口协议/I2C主机" },
+            // { "text": "I2C 从机", "link": "/modules/第一梯队/接口协议/I2C从机" }
           ]
         },
         {
           "text": "AXI 总线",
           "items": [
-            { "text": "AXI4-Lite 从机", "link": "/modules/第一梯队/AXI总线/AXI4-Lite从机" },
-            { "text": "AXI4-Lite 主机", "link": "/modules/第一梯队/AXI总线/AXI4-Lite主机" },
-            { "text": "AXI-Stream FIFO", "link": "/modules/第一梯队/AXI总线/AXI-Stream FIFO" },
-            { "text": "AXI-Stream 位宽转换", "link": "/modules/第一梯队/AXI总线/AXI-Stream位宽转换" }
+            // { "text": "AXI4-Lite 从机", "link": "/modules/第一梯队/AXI总线/AXI4-Lite从机" },
+            // { "text": "AXI4-Lite 主机", "link": "/modules/第一梯队/AXI总线/AXI4-Lite主机" },
+            // { "text": "AXI-Stream FIFO", "link": "/modules/第一梯队/AXI总线/AXI-Stream FIFO" },
+            // { "text": "AXI-Stream 位宽转换", "link": "/modules/第一梯队/AXI总线/AXI-Stream位宽转换" }
           ]
         }
       ]
