@@ -3,7 +3,7 @@ layout: home
 hero:
   name: FPGA 学习笔记
   text: SystemVerilog 模块 · 通信协议 · 面试题
-  tagline: 一个 FPGA 工程师的春招学习记录
+  tagline: 一个 FPGA 工程师的学习笔记
   actions:
     - theme: brand
       text: 开始阅读
