@@ -6,7 +6,7 @@
 
 ## 模块简述
 
-单端口只读存储器。内容在 `initial` 里填好，运行中不能写。`REG_OUT=1` 时寄存读，延迟 1 拍；`REG_OUT=0` 时组合读，地址变了输出立刻跟着变。
+单端口只读存储器。表的内容在 `initial` 里写好，运行过程中不能再写。`REG_OUT=1` 时，读数据先打一拍，地址变化后要等下一个时钟才出现在输出上。`REG_OUT=0` 时是组合读，地址一变，输出立刻跟着变。
 
 ## 参数定义
 
@@ -36,48 +36,45 @@
 ## 完整代码
 
 ```systemverilog
-// rom_1port — 单端口 ROM
-// initial 填表；REG_OUT=1 寄存读（1 拍），REG_OUT=0 组合读。
+// 单端口 ROM
 module rom_1port #(
-        parameter int DATA_W  = 8,
-        parameter int DEPTH   = 16,
-        parameter bit REG_OUT = 1'b1
-    )(
-        input  logic                         clk,
-        input  logic [$clog2(DEPTH)-1:0]     addr,
-        output logic [DATA_W-1:0]            dout
+            parameter int DATA_W = 8,
+            parameter int DEPTH = 16,
+            parameter bit REG_OUT = 1'b1
+        )(
+        input  logic                    clk,
+        input  logic [$clog2(DEPTH)-1:0] addr,
+        output logic [DATA_W-1:0]        dout
     );
     `default_nettype none
-
-    static_assert (DEPTH >= 2, "rom_1port: DEPTH must be >= 2");
-    static_assert (DATA_W >= 1, "rom_1port: DATA_W must be >= 1");
-
-    logic [DATA_W-1:0] mem [DEPTH];
-
+    // mem[DEPTH]和mem[DEPTH-1:0]效果一致，下标都是0到DEPTH-1
+    logic[DATA_W-1:0] mem[DEPTH-1:0];
+    // initial 里的值必须在编译时就能算成常数，综合才会把它写进比特流。
+    // 用到输入、时钟，或者要等仿真跑起来才知道的值，综合会报错或丢掉。
     initial begin
-        for (int i = 0; i < DEPTH; i++) begin
-            mem[i] = DATA_W'(i);
+        for(int i=0; i<DEPTH; i++) begin
+            // '1和'b1是有区别的，赋值给8位变量时：'1:1111_1111 ；'b1:0000_0001
+            mem[i] = '0;
         end
     end
-
     generate
-        if (REG_OUT) begin : g_reg
-            always_ff @(posedge clk) begin
+        // 这里的 begin-end 块的命名 g_ff 和 g_comb 可以删掉
+        // 两种情况下一定不能删除: 
+        // 1. 块里面新声明了线或寄存器，外面要用层次路径访问，例如 u_rom.g_ff.xxx
+        // 2. generate for 复制出多份，外面要区分是第几份，例如 g_rom[i].dout
+        if(REG_OUT) begin: g_ff
+            always_ff@(posedge clk) begin
                 dout <= mem[addr];
             end
         end
-        else begin : g_comb
+        else begin: g_comb
             assign dout = mem[addr];
         end
     endgenerate
-
-endmodule : rom_1port
-
-`default_nettype wire
+    `default_nettype wire
+endmodule: rom_1port
 ```
 
 ## 注意事项
 
-- 这里的表是学习用的，`mem[i] = i`。换成查找表时，只改 `initial` 里的赋值。
-- `initial` 里的 `for` 在编译期展开，不是运行时一拍写一个地址。
 - 组合读时 `clk` 悬空不用。要对外仍留这个端口，避免两种模式下端口列表不一样。
