@@ -32,7 +32,7 @@
 
 **新增全局 package**（几乎全体 IP 共用）：`wls_pkg.f` + `sync_xvlog_lint.ps1` 的 `$globalPkg`。
 
-**新增 IP 局部 package**：写入 `rtl/<ip>/pkg/`，并加入 `wls_lib_rtl.f` 与 `sync_xvlog_lint.ps1` 的 `$ipPkg`。
+**新增 IP 局部 package**：写入 `rtl/<分类>/<ip>/pkg/`，并加入 `wls_lib_rtl.f` 与 `sync_xvlog_lint.ps1` 的 `$ipPkg`。
 
 **新增 RTL / tb**：只改 `wls_lib_rtl.f` 或 `wls_sim.f`；lint 会带上你正在编辑的那个源文件。
 
@@ -78,6 +78,6 @@ read_verilog -sv -f wls_sim.f
 
 ## 新增 IP checklist
 
-1. `wls_lib_rtl.f` — 增加 `../wls_lib/rtl/<ip>/rtl/<file>.sv`
+1. `wls_lib_rtl.f` — 增加 `../wls_lib/rtl/<分类>/<ip>/rtl/<file>.sv`
 2. `wls_sim.f` — 若有 tb，增加对应 `tbc/*.sv`
 3. 新 package — `wls_pkg.f` + `sync_xvlog_lint.ps1` + 仓库根 `Study/.vscode/settings.json` 的 `arguments`（若绝对路径变）

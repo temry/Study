@@ -11,8 +11,8 @@ $globalPkg = @(
     "wls_lib/pkg/wls_sim_pkg.sv"
 )
 $ipPkg = @(
-    "wls_lib/rtl/pulse_sync/pkg/pulse_sync_pkg.sv"
-    "wls_lib/rtl/gray_sync/pkg/gray_sync_pkg.sv"
+    "wls_lib/rtl/cdc_sync/pulse_sync/pkg/pulse_sync_pkg.sv"
+    "wls_lib/rtl/cdc_sync/gray_sync/pkg/gray_sync_pkg.sv"
 )
 
 function ConvertTo-LintGenPkg {
