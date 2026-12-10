@@ -32,39 +32,33 @@
 ## 完整代码
 
 ```systemverilog
-// ram_sp — 单端口 RAM（行为级，读延迟 1 拍）
-// 同一地址同拍读写：先读旧值（read-first），写在本拍写入存储体。
-module ram_sp #(
-        parameter int DATA_W = 8,
-        parameter int DEPTH  = 16
-    )(
-        input  logic                         clk,
-        input  logic                         we,
-        input  logic [$clog2(DEPTH)-1:0]     addr,
-        input  logic [DATA_W-1:0]            din,
-        output logic [DATA_W-1:0]            dout
+module ram_sp(
+			parameter int DATA_W = 8,
+			parameter int DEPTH = 16
+        )(
+        input  logic clk,
+        input  logic we,
+        input  logic[$clog2(DEPTH)-1:0] addr,
+        input  logic[DATA_W-1:0] din,
+        output logic[DATA_W-1:0] dout
     );
     `default_nettype none
-
-    static_assert (DEPTH >= 2, "ram_sp: DEPTH must be >= 2");
-    static_assert (DATA_W >= 1, "ram_sp: DATA_W must be >= 1");
-
-    logic [DATA_W-1:0] mem [DEPTH];
-
-    always_ff @(posedge clk) begin
-        if (we) begin
+    logic[DATA_W-1:0] mem[DEPTH];
+    always_ff@(posedge clk) begin
+        if(we) begin
             mem[addr] <= din;
         end
+        // 现在是 read-first，想要 write-first 只需加上 else 分支，并且在if里面加上 dout <= din
         dout <= mem[addr];
     end
-
-endmodule : ram_sp
-
-`default_nettype wire
+    `default_nettype wire
+endmodule: ram_sp
 ```
 
 ## 注意事项
 
 - 读数据有 **1 拍延迟**：本拍给地址，下一拍 `dout` 才有效。
-- 同拍同地址读写是 **read-first**：`dout` 是写入前的旧值。
+- **read-first**：读优先，读写同时有效时`dout` 是写入前的旧值。
+- **write-first**：写优先，读写同时有效时`dout` 是写入后的新值。
 - 模块无复位端口，存储内容上电未定义；行为级描述通常会被综合工具推断为 BRAM 或分布式 RAM。
+- 穿通/直通：一般指组合旁路（数据不经过寄存器直接流到输出）

@@ -28,47 +28,37 @@
 
 ## 原理介绍
 
-写和读走不同的地址。`we` 为 1 时 `mem[waddr] <= din`，每个时钟沿同时 `dout <= mem[raddr]`。读口没有写使能，所以这是伪双口，不是真双口。
-
-`waddr == raddr` 时，非阻塞赋值让 `dout` 采到旧数据，新数据下一拍再用同一读地址才能看到。
+写和读走不同的地址。`we` 为 1 时 `mem[waddr] <= din`，每个时钟沿同时 `dout <= mem[raddr]`。读口没有写使能，所以这是伪双口，不是真双口。`waddr == raddr` 时，非阻塞赋值让 `dout` 采到旧数据，新数据下一拍再用同一读地址才能看到。
 
 ## 完整代码
 
 ```systemverilog
-// ram_dp_simple — 伪双端口 RAM（一写一读，同一时钟）
-// 写口、读口地址独立；读延迟 1 拍。同地址同拍：读到写入前的旧值。
-module ram_dp_simple #(
-        parameter int DATA_W = 8,
-        parameter int DEPTH  = 16
-    )(
-        input  logic                         clk,
-        input  logic                         we,
-        input  logic [$clog2(DEPTH)-1:0]     waddr,
-        input  logic [DATA_W-1:0]            din,
-        input  logic [$clog2(DEPTH)-1:0]     raddr,
-        output logic [DATA_W-1:0]            dout
+module ram_dp_simple(
+            parameter int DATA_W = 8,
+            parameter int DEPTH = 16
+        )(
+        input  logic clk,
+        input  logic we,
+        input  logic[$clog2(DEPTH)-1:0] waddr,
+        input  logic[DATA_W-1:0] din,
+        input  logic[$clog2(DEPTH)-1:0] raddr,
+        output logic[DATA_W-1:0] dout
     );
     `default_nettype none
-
-    static_assert (DEPTH >= 2, "ram_dp_simple: DEPTH must be >= 2");
-    static_assert (DATA_W >= 1, "ram_dp_simple: DATA_W must be >= 1");
-
-    logic [DATA_W-1:0] mem [DEPTH];
-
-    always_ff @(posedge clk) begin
-        if (we) begin
+    logic[DATA_W-1:0] mem [DEPTH];
+    always_ff@(posedge clk) begin
+        if(we) begin
             mem[waddr] <= din;
         end
+        // 想要 write-first 只需加一个 if-else 分支，并在地址相等且 we 有效时令 dout <= din
         dout <= mem[raddr];
     end
-
-endmodule : ram_dp_simple
-
-`default_nettype wire
+    `default_nettype wire
+endmodule
 ```
 
 ## 注意事项
 
 - 读口不能写。两边都要写时用真双口 `ram_dp_true`。
-- 单端口 RAM 只有一套地址，读写不能同时指向不同单元。伪双口可以一边写 `waddr`，一边读 `raddr`。
+- 伪双口可以一边写 `waddr`，一边读 `raddr`。
 - 没有复位，上电内容未定义。
