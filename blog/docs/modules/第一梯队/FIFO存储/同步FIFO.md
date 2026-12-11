@@ -14,7 +14,7 @@
 |------|------|------|
 | `DATA_W` | int | 数据位宽，默认 8 |
 | `DEPTH` | int | 深度，默认 16（须为 2 的幂） |
-| `FWFT` | int | 读模式，默认 1：1 = 首字直通（组合输出），0 = 标准读（寄存输出，读延迟 1 拍） |
+| `FWFT` | bit | 读模式，默认 1：1 = 首字直通（组合输出），0 = 标准读（寄存输出，读延迟 1 拍） |
 
 ## 端口定义
 
@@ -44,86 +44,74 @@ FIFO 用读、写指针维护队列，核心是**空满判断**。本模块把�
 
 ```systemverilog
 module sync_fifo #(
-        parameter int DATA_W = 8,
-        parameter int DEPTH  = 16,
-        parameter int FWFT   = 1
-    )(
-        input  logic                    clk,
-        input  logic                    rst_n,
-        input  logic                    wr_en,
-        input  logic [DATA_W-1:0]       wr_data,
-        input  logic                    rd_en,
-        output logic [DATA_W-1:0]       rd_data,
-        output logic                    empty,
-        output logic                    full,
-        output logic [$clog2(DEPTH):0]  count,
-        output logic                    overflow
+            parameter int DATA_W = 8,
+            parameter int DEPTH = 16,
+            parameter bit FWFT = 1'b1
+        )(
+        input  logic clk,
+        input  logic rst_n,
+
+        input  logic wr_en,
+        input  logic[DATA_W-1:0] wr_data,
+        input  logic rd_en,
+        output logic[DATA_W-1:0] rd_data,
+
+        output logic empty,
+        output logic full,
+        output logic overflow,
+        output logic[$clog2(DEPTH):0] count
     );
     `default_nettype none
-    localparam int ADDR_W = $clog2(DEPTH);
-    logic [DATA_W-1:0] mem [DEPTH];
-    logic [ADDR_W:0] wr_ptr;
-    logic [ADDR_W:0] rd_ptr;
-	// 空判断
-    assign empty  = (wr_ptr == rd_ptr);
-    // 满判断
-    assign full   = (wr_ptr[ADDR_W] != rd_ptr[ADDR_W]) && (wr_ptr[ADDR_W-1:0] == rd_ptr[ADDR_W-1:0]);
-    // 数据量判断
-    assign count  = wr_ptr - rd_ptr;
-    // 队首元素
-    logic [DATA_W-1:0] rd_head;
-    assign rd_head = mem[rd_ptr[ADDR_W-1:0]];
-	// 写指针与写数据控制
-    always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            wr_ptr <= '0;
-        end
-        else if (wr_en && !full) begin
-            mem[wr_ptr[ADDR_W-1:0]] <= wr_data;
-            wr_ptr                  <= wr_ptr + 1'b1;
-        end
-    end
-	// 读指针控制
-    always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            rd_ptr <= '0;
-        end
-        else if (rd_en && !empty) begin
-            rd_ptr <= rd_ptr + 1'b1;
-        end
-    end
-    // 读数据输出：FWFT=1 组合直通队头；FWFT=0 寄存输出，读延迟 1 拍
-    generate
-        if (FWFT) begin : g_fwft
-            // 非空即输出队头；空且有写时旁路 wr_data，首字同拍可见
-            assign rd_data = empty ? (wr_en ? wr_data : '0) : rd_head;
-        end
-        else begin : g_std
-            logic [DATA_W-1:0] rd_data_q;
-            always_ff @(posedge clk or negedge rst_n) begin
-                if (!rst_n) begin
-                    rd_data_q <= '0;
-                end
-                else if (rd_en && !empty) begin
-                    rd_data_q <= rd_head;
-                end
-            end
-            assign rd_data = rd_data_q;
-        end
-    endgenerate
-    // 写溢出标志位
-    always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            overflow <= 1'b0;
+    localparam int WIDTH = $clog2(DEPTH);
+    logic[DATA_W-1:0] mem[DEPTH];
+    logic[WIDTH:0] wr_ptr;
+    logic[WIDTH:0] rd_ptr;
+    // 下面四个标志位都是立即生效，可以改成组合逻辑，生效慢一拍但更加稳定
+    assign empty = (wr_ptr==rd_ptr);
+    assign full = (wr_ptr-rd_ptr=={1'b1,{WIDTH{1'b0}}});
+    assign overflow = full && wr_en;
+    assign count = wr_ptr - rd_ptr;
+    // 写指针、写数据一并处理
+    always_ff@(posedge clk or negedge rst_n) begin
+        if(!rst_n) begin
+            wr_ptr ='0;
         end
         else begin
-            overflow <= wr_en && full;
+            if(wr_en&&(!full)) begin
+                mem[wr_ptr[WIDTH-1:0]] <= wr_data;
+                wr_ptr <= wr_ptr+1'b1;
+            end
         end
     end
-
-endmodule : sync_fifo
-
-`default_nettype wire
+    // 读指针处理
+    always_ff@(posedge clk or negedge rst_n) begin
+        if(!rst_n) begin
+            rd_ptr ='0;
+        end
+        else begin
+            if(rd_en&&(!empty)) begin
+                rd_ptr <= rd_ptr+1'b1;
+            end
+        end
+    end
+    // 读数据处理(FWFT和非FWFT选择)
+    generate
+        if(FWFT) begin: g_fwft
+            assign rd_data = mem[rd_ptr[WIDTH-1:0]];
+        end
+        else begin:g_sta
+            always_ff@(posedge clk) begin
+                if(!rst_n) begin
+                    rd_data <= '0
+                end
+                else begin
+                    rd_data <= mem[rd_ptr[WIDTH-1:0]];
+                end
+            end
+        end
+    endgenerate
+    `default_nettype wire
+endmodule
 ```
 
 ## 注意事项

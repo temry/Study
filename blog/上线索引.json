@@ -22,8 +22,8 @@
             { "text": "单端口 RAM", "link": "/modules/第一梯队/FIFO存储/单端口RAM" },
             { "text": "伪双端口 RAM", "link": "/modules/第一梯队/FIFO存储/伪双端口RAM" },
             { "text": "真双端口 RAM", "link": "/modules/第一梯队/FIFO存储/真双端口RAM" },
-            // { "text": "同步 FIFO", "link": "/modules/第一梯队/FIFO存储/同步FIFO" },
-            // { "text": "异步 FIFO", "link": "/modules/第一梯队/FIFO存储/异步FIFO" },
+            { "text": "同步 FIFO", "link": "/modules/第一梯队/FIFO存储/同步FIFO" },
+            { "text": "异步 FIFO", "link": "/modules/第一梯队/FIFO存储/异步FIFO" }
           ]
         },
         {
