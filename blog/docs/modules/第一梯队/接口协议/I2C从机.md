@@ -8,6 +8,26 @@
 
 同样在系统时钟里看 SCL/SDA。SCL 为高时 SDA 下降是 START，上升是 STOP。先收 8 位，高 7 位等于 DEV_ADDR 才在第 9 拍把 SDA 拉低应答。最低位是读写方向：写则继续收数据并给 rx_valid，读则按 tx_data 从高位往外送。
 
+## 参数定义
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `DEV_ADDR` | logic [6:0] | 本机 7 位地址，默认 `7'h50` |
+
+## 端口定义
+
+| 端口 | 方向 | 说明 |
+|------|------|------|
+| `clk` | input | 系统时钟，应高于 SCL |
+| `rst_n` | input | 复位，**低有效** |
+| `scl` | input | 主机时钟 |
+| `sda` | input | 数据线采样 |
+| `sda_oe` | output | 1 时把 SDA 拉低 |
+| `tx_data` | input | 主机来读时送出的一字节 |
+| `rx_data` | output | 主机写来的一字节 |
+| `rx_valid` | output | 收到一字节，高一拍 |
+| `busy` | output | 地址已匹配，事务进行中 |
+
 ## 原理介绍
 
 sda_oe=1 表示拉低 SDA。主机读完若回 NACK（第 9 拍 SDA 为高），从机回到空闲。这版只做 7 位地址。

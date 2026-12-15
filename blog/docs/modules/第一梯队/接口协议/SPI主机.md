@@ -8,6 +8,32 @@
 
 start 拉低 cs_n，每个 SCLK 半周期用 CLK_DIV 个系统时钟。CPHA=0 时第一位在片选下降时就放到 mosi，前沿采样 miso，后沿换下一位。CPHA=1 时前沿换数据，后沿采样。传完 DATA_W 位后 cs_n 拉高，done 一拍。
 
+## 参数定义
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `DATA_W` | int | 一次传输的位数，默认 8 |
+| `CLK_DIV` | int | 半个 SCLK 对应的系统时钟个数，默认 4 |
+| `CPOL` | bit | SCLK 空闲电平，默认 0 |
+| `CPHA` | bit | 0 前沿采样，1 后沿采样 |
+| `LSB_FIRST` | bit | 0 高位先发，1 低位先发 |
+
+## 端口定义
+
+| 端口 | 方向 | 说明 |
+|------|------|------|
+| `clk` | input | 系统时钟 |
+| `rst_n` | input | 复位，**低有效** |
+| `start` | input | 开始一次传输 |
+| `tx_data` | input | 要发出的数据 |
+| `rx_data` | output | 收回的数据 |
+| `busy` | output | 传输进行中 |
+| `done` | output | 传完，高一拍 |
+| `sclk` | output | SPI 时钟 |
+| `cs_n` | output | 片选，低有效 |
+| `mosi` | output | 主机发送 |
+| `miso` | input | 主机接收 |
+
 ## 原理介绍
 
 LSB_FIRST=0 时高位先发。SCLK 空闲电平等于 CPOL。

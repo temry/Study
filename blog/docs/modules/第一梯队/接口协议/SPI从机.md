@@ -8,6 +8,30 @@
 
 不把 SCLK 当时钟用，而是在系统时钟里对 sclk 和 cs_n 同步后再检测边沿。前沿或后沿由 CPOL/CPHA 决定哪一边采样 MOSI、哪一边换 MISO。片选下降时装入 tx_data。
 
+## 参数定义
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `DATA_W` | int | 一次传输的位数，默认 8 |
+| `CPOL` | bit | 与主机相同的空闲电平 |
+| `CPHA` | bit | 与主机相同的相位 |
+| `LSB_FIRST` | bit | 与主机相同的位序 |
+
+## 端口定义
+
+| 端口 | 方向 | 说明 |
+|------|------|------|
+| `clk` | input | 系统时钟，应明显高于 SCLK |
+| `rst_n` | input | 复位，**低有效** |
+| `sclk` | input | 主机时钟 |
+| `cs_n` | input | 片选，低有效 |
+| `mosi` | input | 主机发来的数据 |
+| `miso` | output | 从机发出的数据 |
+| `tx_data` | input | 片选下降时装入、准备送出的数据 |
+| `rx_data` | output | 收齐的数据 |
+| `rx_valid` | output | 收齐，高一拍 |
+| `busy` | output | 片选有效且正在移位 |
+
 ## 原理介绍
 
 系统时钟要明显高于 SCLK，否则边沿会采丢。CPOL、CPHA、LSB_FIRST 必须和主机一致。

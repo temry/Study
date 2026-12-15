@@ -8,6 +8,26 @@
 
 空闲时 tx 为高。tx_ready 为高且 tx_valid 有效时锁存一字节，先拉低起始位，再按波特率节拍把数据从低位送到高位送出去，需要时再跟一位校验，最后拉高停止位。
 
+## 参数定义
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `CLK_HZ` | int | 系统时钟频率，默认 50_000_000 |
+| `BAUD` | int | 波特率，默认 115200 |
+| `DATA_W` | int | 数据位数，默认 8（≥ 2） |
+| `PARITY` | int | 0 无校验，1 偶校验，2 奇校验 |
+
+## 端口定义
+
+| 端口 | 方向 | 说明 |
+|------|------|------|
+| `clk` | input | 系统时钟 |
+| `rst_n` | input | 复位，**低有效** |
+| `tx_valid` | input | 发送请求，`tx_ready` 为高时锁存一帧 |
+| `tx_data` | input | 待发数据 |
+| `tx_ready` | output | 空闲，可以接收下一字节 |
+| `tx` | output | 串行输出，空闲为高 |
+
 ## 原理介绍
 
 波特率分频是整数除法 CLK_HZ/BAUD，余数被丢掉。PARITY=0 无校验，1 偶校验，2 奇校验。
@@ -63,7 +83,6 @@ module uart_tx #(
             tx      <= 1'b1;
         end
         else begin
-            case (state)
                 ST_IDLE: begin
                     tx <= 1'b1;
                     if (tx_valid) begin
