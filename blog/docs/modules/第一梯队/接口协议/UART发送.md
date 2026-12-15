@@ -35,6 +35,134 @@
 ## 完整代码
 
 ```systemverilog
+// Module
+module uart_tx #(
+            parameter int CLK_HZ = 50_000_000,
+            parameter int BAUD = 115200,
+            parameter int DATA_W = 8,
+            parameter int PARITY = 1
+        )(
+        input  logic                clk,
+        input  logic                rst_n,
+        input  logic                tx_valid,
+        input  logic[DATA_W-1:0]    tx_data,
+        output logic                tx_ready,
+        output logic                tx
+    );
+    `default_nettype none
+    //
+    localparam int BAUD_DIV = CLK_HZ/BAUD;
+    localparam int DIV_W = $clog2(BAUD_DIV);
+    // 状态编码
+    typedef enum logic[3-1:0]{
+        ST_IDLE = 3'd0,
+        ST_START = 3'd1,
+        ST_DATA = 3'd2,
+        ST_PAR = 3'd3,
+        ST_STOP = 3'd4
+    } state_t;
+    //
+    logic [DIV_W-1:0]           div_cnt;
+    logic [DATA_W-1:0]          sh;
+    logic[$clog2(DATA_W)-1:0]   bit_i;
+    logic                       par_bit;
+    state_t state;
+    state_t state_next;
+    // 状态机第一段：状态转移
+    always_ff@(posedge clk or negedge rst_n) begin
+        if(!rst_n) begin
+            state <= ST_IDLE;
+        end
+        else begin
+            state <= state_next;
+        end
+    end
+    // 状态机第二段：次态推导
+    always_comb begin
+        state_next = ST_IDLE;
+        case(state)
+            ST_IDLE: begin
+                if(tx_valid) begin
+                    state_next = ST_START;
+                end
+            end
+            ST_START: begin
+                if(div_cnt == BAUD_DIV-1) begin
+                    state_next = ST_DATA;
+                end
+            end
+            ST_DATA: begin
+                if(bit_i == DATA_W-1) begin
+                    state_next = ST_PAR;
+                end
+            end
+            ST_PAR: begin
+                state_next = ST_STOP;
+            end
+            ST_STOP: begin
+                state_next = ST_IDLE;
+            end
+        endcase
+    end
+    // 状态机第三段：输出
+    always_ff@(posedge clk or negedge rst_n) begin
+        if(!rst_n) begin
+        end
+        else begin
+            case(state)
+                // 空闲状态
+                ST_IDLE: begin
+                    tx_ready <= 1'b1;
+                    tx <= 1'b1;
+                    div_cnt <= '0;
+                    sh <= '0;
+                    bit_i <= '0;
+                    par_bit <= 1'b0;
+                end
+                // 起始状态
+                ST_START: begin
+                    tx_ready <= 1'b0;
+                    tx <= 1'b0;
+                    div_cnt <= div_cnt+1'b1;
+                    sh <= tx_data;
+                    bit_i <= '0;
+                    par_bit <= 1'b0;
+                end
+                ST_DATA: begin
+
+                end
+            endcase
+        end
+    end
+    `default_nettype wire
+endmodule
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // -----------------------------------------------------------------------------
 // uart_tx — UART 发送（起始 / 数据 LSB / 可选校验 / 停止）
 // PARITY：0 无校验，1 偶校验，2 奇校验。tx_ready 高时给 tx_valid 锁存一帧。
