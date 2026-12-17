@@ -30,7 +30,13 @@
 
 ## 原理介绍
 
-波特率分频是整数除法 CLK_HZ/BAUD，余数被丢掉。PARITY=0 无校验，1 偶校验，2 奇校验。
+波特率分频是整数除法 CLK_HZ/BAUD，余数被丢掉。一帧的位序见下图。
+
+![串口帧格式](../../../images/第一梯队/接口协议/串口_原理图.png)
+
+<p class="fig-title">串口帧格式</p>
+
+按上图来看，线上先是 1 个起始位，接着 5 到 9 个数据位，然后是 0 或 1 个校验位，最后 1 到 2 个停止位。本模块数据位宽由 `DATA_W` 决定，默认 8 位，低位先发。`PARITY = 0` 不发校验位，`1` 发偶校验，`2` 发奇校验。停止位固定 1 位。
 
 ## 完整代码
 
@@ -55,11 +61,11 @@ module uart_tx #(
     localparam int DIV_W = $clog2(BAUD_DIV);
     // 状态编码
     typedef enum logic[3-1:0]{
-        ST_IDLE = 3'd0,
+        ST_IDLE  = 3'd0,
         ST_START = 3'd1,
-        ST_DATA = 3'd2,
-        ST_PAR = 3'd3,
-        ST_STOP = 3'd4
+        ST_DATA  = 3'd2,
+        ST_PAR   = 3'd3,
+        ST_STOP  = 3'd4
     } state_t;
     //
     logic [DIV_W-1:0]           div_cnt;
@@ -68,6 +74,8 @@ module uart_tx #(
     logic                       par_bit;
     state_t state;
     state_t state_next;
+    logic   baud_tick;
+    assign baud_tick = (div_cnt == DIV_W'(BAUD_DIV - 1));
     // 状态机第一段：状态转移
     always_ff@(posedge clk or negedge rst_n) begin
         if(!rst_n) begin
@@ -79,7 +87,8 @@ module uart_tx #(
     end
     // 状态机第二段：次态推导
     always_comb begin
-        state_next = ST_IDLE;
+        // 默认需要等于当前状态
+        state_next = state;
         case(state)
             ST_IDLE: begin
                 if(tx_valid) begin
@@ -87,207 +96,112 @@ module uart_tx #(
                 end
             end
             ST_START: begin
-                if(div_cnt == BAUD_DIV-1) begin
+                if(baud_tick) begin
                     state_next = ST_DATA;
                 end
             end
             ST_DATA: begin
-                if(bit_i == DATA_W-1) begin
-                    state_next = ST_PAR;
+                if((bit_i == DATA_W-1)&&baud_tick) begin
+                    if(PARITY) begin
+                        state_next = ST_PAR;
+                    end
+                    else begin
+                        state_next = ST_STOP;
+                    end
                 end
             end
             ST_PAR: begin
-                state_next = ST_STOP;
+                if(baud_tick) begin
+                    state_next = ST_STOP;
+                end
             end
             ST_STOP: begin
-                state_next = ST_IDLE;
+                if(baud_tick) begin
+                    state_next = ST_IDLE;
+                end
             end
         endcase
     end
     // 状态机第三段：输出
     always_ff@(posedge clk or negedge rst_n) begin
         if(!rst_n) begin
+            tx_ready <= 1'b1;
+            tx <= 1'b1;
+            div_cnt <= '0;
+            sh <= '0;
+            bit_i <= '0;
+            par_bit <= 1'b0;
         end
         else begin
             case(state)
                 // 空闲状态
                 ST_IDLE: begin
-                    tx_ready <= 1'b1;
                     tx <= 1'b1;
                     div_cnt <= '0;
-                    sh <= '0;
                     bit_i <= '0;
                     par_bit <= 1'b0;
+                    if(tx_valid) begin
+                        tx_ready <= 1'b0;
+                        sh <= tx_data;
+                    end
+                    else begin
+                        tx_ready <= 1'b1;
+                        sh <= '0;
+                    end
                 end
                 // 起始状态
                 ST_START: begin
-                    tx_ready <= 1'b0;
                     tx <= 1'b0;
-                    div_cnt <= div_cnt+1'b1;
-                    sh <= tx_data;
-                    bit_i <= '0;
-                    par_bit <= 1'b0;
+                    if(baud_tick) begin
+                        div_cnt <= '0;
+                    end
+                    else begin
+                        div_cnt <= div_cnt+1'b1;
+                    end
                 end
                 ST_DATA: begin
-
+                    tx <= sh[0];
+                    if(baud_tick) begin
+                        div_cnt <= '0;
+                        sh <= sh>>1;
+                        bit_i <= bit_i+1'b1;
+                        par_bit <= par_bit^sh[0];
+                    end
+                    else begin
+                        div_cnt <= div_cnt+1'b1;
+                    end
+                end
+                ST_PAR: begin
+                    if(PARITY == 1) begin
+                        tx <= par_bit;
+                    end
+                    else begin
+                        tx <= !par_bit;
+                    end
+                    if(baud_tick) begin
+                        div_cnt <= '0;
+                    end
+                    else begin
+                        div_cnt <= div_cnt+1'b1;
+                    end
+                end
+                ST_STOP: begin
+                    tx <= 1'b1;
+                    if(baud_tick) begin
+                        div_cnt <= '0;
+                    end
+                    else begin
+                        div_cnt <= div_cnt+1'b1;
+                    end
                 end
             endcase
         end
     end
     `default_nettype wire
 endmodule
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// -----------------------------------------------------------------------------
-// uart_tx — UART 发送（起始 / 数据 LSB / 可选校验 / 停止）
-// PARITY：0 无校验，1 偶校验，2 奇校验。tx_ready 高时给 tx_valid 锁存一帧。
-// -----------------------------------------------------------------------------
-module uart_tx #(
-        parameter int CLK_HZ = 50_000_000,
-        parameter int BAUD   = 115200,
-        parameter int DATA_W = 8,
-        parameter int PARITY = 0
-    )(
-        input  logic                  clk,
-        input  logic                  rst_n,
-        input  logic                  tx_valid,
-        input  logic [DATA_W-1:0]     tx_data,
-        output logic                  tx_ready,
-        output logic                  tx
-    );
-    `default_nettype none
-
-    localparam int BAUD_DIV = CLK_HZ / BAUD;
-    localparam int DIV_W    = $clog2(BAUD_DIV);
-
-    static_assert (DATA_W >= 2, "uart_tx: DATA_W must be >= 2");
-    static_assert (PARITY >= 0 && PARITY <= 2, "uart_tx: PARITY must be 0, 1, or 2");
-    static_assert (BAUD_DIV >= 2, "uart_tx: CLK_HZ/BAUD must be >= 2");
-
-    typedef enum logic [2:0] {
-        ST_IDLE, ST_START, ST_DATA, ST_PAR, ST_STOP
-    } state_t;
-
-    state_t               state;
-    logic [DIV_W-1:0]     div_cnt;
-    logic [DATA_W-1:0]    sh;
-    logic [$clog2(DATA_W):0] bit_i;
-    logic                 par_bit;
-
-    assign tx_ready = (state == ST_IDLE);
-
-    always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            state   <= ST_IDLE;
-            div_cnt <= '0;
-            sh      <= '0;
-            bit_i   <= '0;
-            par_bit <= 1'b0;
-            tx      <= 1'b1;
-        end
-        else begin
-                ST_IDLE: begin
-                    tx <= 1'b1;
-                    if (tx_valid) begin
-                        sh      <= tx_data;
-                        par_bit <= (^tx_data) ^ (PARITY == 2);
-                        div_cnt <= '0;
-                        bit_i   <= '0;
-                        tx      <= 1'b0;
-                        state   <= ST_START;
-                    end
-                end
-                ST_START: begin
-                    if (div_cnt == DIV_W'(BAUD_DIV - 1)) begin
-                        div_cnt <= '0;
-                        tx      <= sh[0];
-                        sh      <= sh >> 1;
-                        bit_i   <= '0;
-                        state   <= ST_DATA;
-                    end
-                    else begin
-                        div_cnt <= div_cnt + 1'b1;
-                    end
-                end
-                ST_DATA: begin
-                    if (div_cnt == DIV_W'(BAUD_DIV - 1)) begin
-                        div_cnt <= '0;
-                        if (bit_i == ($clog2(DATA_W)+1)'(DATA_W - 1)) begin
-                            if (PARITY == 0) begin
-                                tx    <= 1'b1;
-                                state <= ST_STOP;
-                            end
-                            else begin
-                                tx    <= par_bit;
-                                state <= ST_PAR;
-                            end
-                        end
-                        else begin
-                            tx    <= sh[0];
-                            sh    <= sh >> 1;
-                            bit_i <= bit_i + 1'b1;
-                        end
-                    end
-                    else begin
-                        div_cnt <= div_cnt + 1'b1;
-                    end
-                end
-                ST_PAR: begin
-                    if (div_cnt == DIV_W'(BAUD_DIV - 1)) begin
-                        div_cnt <= '0;
-                        tx      <= 1'b1;
-                        state   <= ST_STOP;
-                    end
-                    else begin
-                        div_cnt <= div_cnt + 1'b1;
-                    end
-                end
-                ST_STOP: begin
-                    if (div_cnt == DIV_W'(BAUD_DIV - 1)) begin
-                        div_cnt <= '0;
-                        tx      <= 1'b1;
-                        state   <= ST_IDLE;
-                    end
-                    else begin
-                        div_cnt <= div_cnt + 1'b1;
-                    end
-                end
-                default: state <= ST_IDLE;
-            endcase
-        end
-    end
-
-endmodule : uart_tx
-
-`default_nettype wire
 ```
 
 ## 注意事项
 
-- 学习用的单次传输版本：UART / SPI 一次一字，I2C 一次地址加一字节，AXI-Lite 一次读写。
-- 开漏脚（I2C 的 SDA/SCL）在模块里用 0/1 表示拉低和释放，顶层再接上拉。
+- 假如采用奇校验，发送端发送的一个字符编码（含校验位）中，“1” 的个数一定为奇数个。
+- UART 发送为 LSB，低位先发。I2C 为 MSB，高位先发。SPI 由 `LSB_FIRST` 决定，默认也是 MSB。

@@ -49,7 +49,7 @@
         {
           "text": "接口协议",
           "items": [
-            // { "text": "UART 发送", "link": "/modules/第一梯队/接口协议/UART发送" },
+            { "text": "UART 发送", "link": "/modules/第一梯队/接口协议/UART发送" },
             // { "text": "UART 接收", "link": "/modules/第一梯队/接口协议/UART接收" },
             // { "text": "SPI 主机", "link": "/modules/第一梯队/接口协议/SPI主机" },
             // { "text": "SPI 从机", "link": "/modules/第一梯队/接口协议/SPI从机" },
